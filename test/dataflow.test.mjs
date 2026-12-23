@@ -280,3 +280,62 @@ test("a throwing listener is reported but doesn't stall scheduling or other list
     globalThis.reportError = original;
   }
 });
+
+test("without reportError (Node), a throwing listener goes to console.error and doesn't end the process", async () => {
+  const logged = [];
+  const originalReport = globalThis.reportError;
+  const originalError = console.error;
+  globalThis.reportError = undefined;
+  console.error = (e) => logged.push(e.message);
+  try {
+    const flow = createDataflow({
+      run: (id) => id,
+      onChange() {
+        throw new Error("listener bug");
+      },
+    });
+    flow.set("a").set("b", { deps: ["a"] });
+    flow.runAll();
+    await flow.idle();
+    assert.equal(flow.get("b").status, "done");
+    assert.ok(logged.length > 0 && logged.every((m) => m === "listener bug"));
+  } finally {
+    globalThis.reportError = originalReport;
+    console.error = originalError;
+  }
+});
+
+test("set rejects a string for deps instead of reading its characters", () => {
+  const flow = createDataflow({ run: () => 1 });
+  assert.throws(() => flow.set("b", { deps: "price" }), TypeError);
+  assert.equal(flow.has("b"), false);
+  flow.set("b", { deps: ["a"] });
+  assert.throws(() => flow.set("b", { deps: "price" }), TypeError);
+  assert.deepEqual(flow.deps("b"), ["a"]);
+});
+
+test("state.result is kept while waiting, on a cycle and after release; cleared by an error", async () => {
+  // Pins what index.d.ts says about `result`.
+  let fail = false;
+  const flow = createDataflow({
+    run: (id) => {
+      if (fail && id === "a") throw new Error("a failed");
+      return `${id}!`;
+    },
+  });
+  flow.set("a").set("b", { deps: ["a"] });
+  flow.runAll();
+  await flow.idle();
+  fail = true;
+  flow.run("a");
+  await flow.idle();
+  assert.equal(flow.get("a").result, undefined);
+  assert.equal(flow.get("b").status, "waiting");
+  assert.equal(flow.get("b").result, "b!");
+  flow.set("a", { deps: ["b"] });
+  assert.equal(flow.get("b").cycle, true);
+  assert.equal(flow.get("b").result, "b!");
+  flow.set("a");
+  assert.equal(flow.get("b").status, "idle");
+  assert.equal(flow.get("b").result, "b!");
+});

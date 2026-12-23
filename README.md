@@ -350,7 +350,7 @@ Returns a graph object; mutating methods return it, so calls chain.
 | `pause()` / `resume()` / `paused` | Hold new runs and live pulls; running ones still settle (and emit). |
 | `get(id)`, `has(id)`, `deps(id)`, `samples(id)`, `autorun(id)`, `consumesSkip(id)`, `resumes(id)`, `queues(id)`, `queueLimit(id)`, `dependents(id)`, `ids()` | Read the graph. `resumes(id)` is the `resume` option, `queues(id)` the `queue` option; `dependents(id)` lists the nodes `id` triggers, not the ones that only sample it. |
 | `order(ids?)` | Topological order, dependencies first; nodes on a cycle are omitted. |
-| `subscribe(fn)` | Listen to every change; returns an unsubscribe function. A listener that throws is reported (`reportError`) and affects neither other listeners nor scheduling, like an `EventTarget` listener. |
+| `subscribe(fn)` | Listen to every change; returns an unsubscribe function. A listener that throws is reported (`reportError`, or `console.error` where there is none, as in Node, so the process keeps running) and affects neither other listeners nor scheduling. |
 | `idle()` | Resolves once nothing is queued or running (or the graph is paused). A live node between settles isn't running, so `idle()` doesn't wait for an open stream; one that hasn't settled yet in its run is, and it does. Triggers held behind a queue node's open live run don't hold it either. |
 
 ### `SKIP`, `skip(reason?)`, `isSkip(value)`
@@ -394,6 +394,9 @@ dataflow is the scheduling half of a notebook-shaped stack: it decides when cell
 - **[`@johnhenry/inspectable`](https://github.com/johnhenry/inspectable)** -- what `run` returns. Return `inspectable`'s `serialize(value)` from inside the sandbox and `state.result` is a structured-clone-safe preview a `<value-inspector>` can render.
 - **[`@johnhenry/signalle`](https://github.com/johnhenry/signalle)** -- signals for UI state. signalle's `computed` is the right tool when the values live in the same realm and you want them as signals; dataflow is for when they don't, or when you need cancellation, error/waiting states and manual cells.
 - **[`@johnhenry/math`](https://github.com/johnhenry/math)** -- its `CellGraph` is a synchronous reactive graph of math cells that stores values itself; dataflow is the async, value-agnostic counterpart.
+- **[`@johnhenry/iteration`](https://github.com/johnhenry/math/tree/main/packages/iteration)** -- for [live nodes](#live-nodes): wrap a source in `abortable()` with `ctx.signal`, so a superseded run stops waiting on it promptly.
+- **[`@johnhenry/obfo`](https://github.com/johnhenry/obfo)** -- reads an HTML form as a nested object. For a form that feeds other nodes, store the value `observe` reports and call `flow.invalidate(id)` in the same callback.
+- **[`@johnhenry/patchbay`](https://github.com/johnhenry/patchbay)** -- draws the graph: each dependency is a wire on a zoomable canvas, colored by the source's run state.
 
 ## License
 

@@ -51,7 +51,12 @@ export interface NodeState<R = unknown> {
   version: number;
   /** Increments every time a run starts, is superseded (including by a skip spreading from an input), or is reset. */
   runId: number;
-  /** The last resolved value of `run` (only while `status === "done"`). */
+  /**
+   * The last value `run` resolved with. A rejected run, a skip and `reset()`
+   * clear it; otherwise it is kept, so a node that is `running` again,
+   * `waiting`, on a cycle, or released from one still carries its previous
+   * value. It is current only while `status === "done"` and not `stale`.
+   */
   result?: R;
   /** Present only while `status === "skipped"`: where the skip came from, and why. */
   skip?: SkipInfo;

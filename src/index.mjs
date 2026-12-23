@@ -156,13 +156,12 @@ export function createDataflow({ run, onChange, schedule = queueMicrotask } = {}
   let paused = false;
 
   // Like EventTarget: a listener that throws is reported, and neither the
-  // other listeners nor the scheduler are affected.
+  // other listeners nor the scheduler are affected. Without `reportError`
+  // (Node) it goes to `console.error`: rethrowing would end the process.
   const report =
     typeof globalThis.reportError === "function"
       ? (error) => globalThis.reportError(error)
-      : (error) => queueMicrotask(() => {
-          throw error;
-        });
+      : (error) => console.error(error);
   const emit = (id) => {
     const node = nodes.get(id);
     if (!node) return;
@@ -848,6 +847,7 @@ export function createDataflow({ run, onChange, schedule = queueMicrotask } = {}
     /** Add a node, or replace its dependency list and options. Never runs anything by itself. */
     set(id, { deps = [], sample = [], autorun = true, consumesSkip = false, resume = false, queue = false, queueLimit = DEFAULT_QUEUE_LIMIT } = {}) {
       if (typeof id !== "string" || !id) throw new TypeError("dataflow.set: id must be a non-empty string");
+      if (typeof deps === "string") throw new TypeError("dataflow.set: `deps` must be an array of ids");
       if (!Array.isArray(sample)) throw new TypeError("dataflow.set: `sample` must be an array of ids");
       if (queue && resume) throw new TypeError("dataflow.set: `queue` and `resume` can't be combined");
       if (!(queueLimit === Infinity || (Number.isInteger(queueLimit) && queueLimit >= 1))) {

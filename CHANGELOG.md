@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **A throwing listener no longer ends a Node process.** Where there is no `reportError`, the error from an `onChange` / `subscribe` listener or a `ctx.onChange` callback now goes to `console.error`; before, it was rethrown in a microtask (an uncaught exception). Where `reportError` exists nothing changes.
+- `set(id, { deps: "price" })` throws a `TypeError` instead of taking each character as a dependency.
+- Types: the `NodeState.result` comment now says when the value is kept (`running`, `waiting`, cycle) and when it is cleared.
+- README: `@johnhenry/iteration`, `@johnhenry/obfo` and `@johnhenry/patchbay` in Family.
+
 ## 0.0.4 (2026-10-10)
 
 Events: sampled (non-triggering) inputs and queued (non-superseding) nodes (#8, #9; for johnhenry/miso#99, designed in johnhenry/miso#94). Additive and opt-in: a graph that uses neither `sample` nor `queue` produces exactly 0.0.3's `onChange` sequence (no new state keys; checked by a differential fuzz against 0.0.3 over 800 random graphs that also use live runs, emits and resume); every run's `ctx` gains `sampled` (`[]`).

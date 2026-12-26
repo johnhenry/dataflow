@@ -1,11 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.0.5 (2026-12-26)
+
+Fixes from the 2026-12 audit (#10). No new API.
 
 - **A throwing listener no longer ends a Node process.** Where there is no `reportError`, the error from an `onChange` / `subscribe` listener or a `ctx.onChange` callback now goes to `console.error`; before, it was rethrown in a microtask (an uncaught exception). Where `reportError` exists nothing changes.
 - `set(id, { deps: "price" })` throws a `TypeError` instead of taking each character as a dependency.
 - Types: the `NodeState.result` comment now says when the value is kept (`running`, `waiting`, cycle) and when it is cleared.
 - README: `@johnhenry/iteration`, `@johnhenry/obfo` and `@johnhenry/patchbay` in Family.
+- **Upgrading:** `^0.0.4` matches only `0.0.4`; change the range to `^0.0.5`. If you passed a one-character id as a string (`deps: "a"`), which happened to work, write `deps: ["a"]`. If you relied on a throwing listener ending the Node process (or reaching `uncaughtException`), throw or exit in the listener's own error handling instead.
 
 ## 0.0.4 (2026-10-10)
 

@@ -1,6 +1,6 @@
 {
   "name": "@johnhenry/dataflow",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "An async dataflow scheduler: nodes that depend on other nodes, run by your async function, with glitch-free propagation, stale-run cancellation, skip values, live nodes, sampled inputs, queued event nodes and per-node run states. Values live wherever you keep them.",
   "type": "module",
   "main": "src/index.mjs",
